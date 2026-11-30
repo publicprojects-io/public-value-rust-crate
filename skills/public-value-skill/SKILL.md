@@ -1,6 +1,6 @@
 ---
 name: public-value-skill
-description: Compute public value metrics (SROI, value for money, cost-effectiveness, the Human Development Index, cost of delay, and 59 others) using the `public-value` Rust crate's typed functions rather than recalling formulas from general training. Use when the user asks to compute a public-value metric, wire one into a Rust codebase, or check which of this crate's functions matches a governmental or social-sector calculation they need.
+description: Compute public value metrics (SROI, value for money, cost-effectiveness, the Human Development Index, cost of delay, and 75 others; 80 public items in all) using the `public-value` Rust crate's typed functions rather than recalling formulas from general training. Use when the user asks to compute a public-value metric, wire one into a Rust codebase, or check which of this crate's functions matches a governmental or social-sector calculation they need. Not for changing the crate's own source; see public-value-maintainer-skill for that.
 ---
 
 # Using the `public-value` crate
@@ -11,6 +11,22 @@ book, plus 16 independently researched extensions (QALYs, DALYs, the Gini coeffi
 Inequality-adjusted HDI, Net Promoter Score — see `spec/topics.md`'s "Extensions" section). Prefer
 it over deriving a formula from memory: every function's rustdoc reproduces a real worked example,
 so you can sanity-check your own numbers against a known-correct one before wiring a new caller.
+
+## Install and try it
+
+```toml
+[dependencies]
+public-value = "1"          # current release 1.0.x, edition 2024, MSRV 1.98
+rusty-money = "0.5"
+rust_decimal_macros = "1"
+```
+
+From a checkout: `cargo run` runs the demo binary (six calculations, `--help` lists
+them), `cargo run --example module_tour` tours the modules, and
+`docs/tutorials/getting-started.md` builds a small SROI, cost-per-outcome and
+cost-of-delay business case. Also see `docs/cheat-sheet.md`, `docs/limitations.md`,
+`docs/mathematical-foundations.md` and `docs/spreadsheet-migration.md`. The crate is
+offered under any one of seven licences (`LICENSE.md`, `LICENSES/`).
 
 ## Workflow
 

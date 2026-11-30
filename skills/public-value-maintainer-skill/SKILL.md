@@ -14,12 +14,16 @@ this skill's content and stays current with the crate's actual conventions.
 Follow `docs/tutorials/porting-a-new-topic.md` in full. In short: read the source topic doc
 end-to-end, pick one of `spec/architecture.md`'s four modelling shapes, add the item to the right
 `src/<module>.rs`, write a doctest reproducing a real worked-example number, add a test to the
-matching `tests/comprehensive_group<N>.rs`, then validate:
+matching `tests/main/comprehensive_group<N>.rs` (extension items go in `tests/main/comprehensive_extensions.rs`; `tests/main.rs` is the single integration binary), then validate:
 
 ```sh
 cargo clippy --all-targets -- -D warnings
 cargo test
 cargo doc --no-deps
+make ci                                   # bin/ci: the same checks CI runs
+make test-coverage                        # cargo-llvm-cov; 100% function/line/region is enforced
+make ci-minimum-supported-rust-version    # MSRV 1.98
+make test-benchmarks                      # benches/public_api.rs
 ```
 
 All three must be clean. Don't consider a topic done on `cargo clippy --lib` alone — the
@@ -27,7 +31,7 @@ All three must be clean. Don't consider a topic done on `cargo clippy --lib` alo
 
 ## Keeping the index files in sync
 
-Four files describe the same 64-item surface from different angles; a change to `src/` that adds,
+Four files describe the same 80-item surface (64 ported topics plus 16 extensions) from different angles; a change to `src/` that adds,
 renames, or removes a public item should update all that apply:
 
 - **`spec/topics.md`** — the topic-to-module-to-shape mapping. Update the row for the topic you
@@ -43,17 +47,19 @@ newtype, a new modelling shape, a new lint policy), not for an individual topic 
 
 ## Version and publish discipline
 
-- Bump `Cargo.toml`'s `version` following semver: a new topic or function is a minor bump; a
-  renamed or removed public item, or a changed function signature, is a major bump (this crate is
-  pre-1.0, so under Cargo's convention a breaking change bumps the minor version instead, e.g.
-  0.1.0 → 0.2.0).
-- `cargo publish` is irreversible — a published version can be yanked but never reused or deleted.
-  Run the full validation above, plus `cargo publish --dry-run`, before ever running the real
-  command, and confirm with whoever owns the crate before the first publish or before publishing
-  a version with a scope change (a new module, a changed dependency).
-- Check `Cargo.toml`'s `license` field is one this crate is actually licensed under and that a
-  license file matching it exists in the repository root before publishing — the `include` list
-  references `LICENSE.md`, which does not ship by default and must be added deliberately.
+- The crate is post-1.0 (currently 1.0.4): a new topic or function is a minor bump; a
+  renamed or removed public item or changed signature is a major bump. `CHANGELOG.md` needs
+  a `## X.Y.Z` heading for each release.
+- Releases go through `bin/release X.Y.Z` (or `make release VERSION=X.Y.Z`). It refuses
+  unless `Cargo.toml` already has that version, `CHANGELOG.md` has the heading, and the
+  worktree is clean; then it runs `bin/ci`, `cargo package --locked` and
+  `cargo publish --locked --dry-run`. Only with `PUBLISH=1` does it create a signed tag
+  `vX.Y.Z`, push it, and `cargo publish --locked`. That last step is irreversible (a version
+  can be yanked, never reused) and outward-facing: confirm with the maintainer first.
+- `Cargo.toml`'s `license` is a seven-way SPDX OR expression; the `include` list ships
+  the matching license files, so keep them present. Other repo-level pieces: `fuzz/`
+  (`fuzz_targets/money_arithmetic.rs`), `.github/workflows/` (`ci`, `docs`, `mutants`,
+  `release`, `security`), `ROADMAP.md`, `SECURITY.md`, `DEVELOPMENT.md`, `deny.toml`.
 
 ## Reviewing someone else's change
 

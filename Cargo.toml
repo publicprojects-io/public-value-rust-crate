@@ -2,7 +2,7 @@
 name = "public-value"
 version = "1.0.4"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.99"
 authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
 description = "Typed, tested public-sector cost-benefit, social-value, SROI, and impact calculations."
 readme = "README.md"

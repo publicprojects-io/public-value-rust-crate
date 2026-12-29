@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Rust 1.98 or newer with `rustfmt` and Clippy.
+- Rust 1.99 or newer with `rustfmt` and Clippy.
 - `cargo-llvm-cov` for coverage.
 - Optional: `cargo-deny`, `cargo-audit`, and `cargo-mutants` for their specialist checks.
 

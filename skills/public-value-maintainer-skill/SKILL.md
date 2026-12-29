@@ -22,7 +22,7 @@ cargo test
 cargo doc --no-deps
 make ci                                   # bin/ci: the same checks CI runs
 make test-coverage                        # cargo-llvm-cov; 100% function/line/region is enforced
-make ci-minimum-supported-rust-version    # MSRV 1.98
+make ci-minimum-supported-rust-version    # MSRV 1.99
 make test-benchmarks                      # benches/public_api.rs
 ```
 

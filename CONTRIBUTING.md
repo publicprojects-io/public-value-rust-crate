@@ -15,7 +15,7 @@ Read `AGENTS.md` and `spec/` first; the spec is the source of truth. Layout: lib
 
 ```sh
 make ci                                    # runs bin/ci: fmt, clippy, tests + doctests, rustdoc
-make ci-minimum-supported-rust-version   # check and test on the MSRV (1.98) and the next minor
+make ci-minimum-supported-rust-version   # check and test on the MSRV (1.99) and the next minor
 ```
 
 Run `make ci` before opening a pull request. Every public item needs rustdoc with a doctest, and

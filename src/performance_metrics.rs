@@ -39,6 +39,10 @@ use crate::units::{CURRENCY_INVARIANT, Money, Percentage};
 /// ```
 #[must_use]
 pub fn kpi_percentage(observations_meeting_target: u32, total_observations: u32) -> Percentage {
+    assert!(
+        total_observations > 0,
+        "total_observations must be greater than zero"
+    );
     Percentage::from_fraction(
         f64::from(observations_meeting_target) / f64::from(total_observations),
     )
@@ -275,6 +279,7 @@ pub fn productivity_growth_percentage_points(
     input_index: f64,
     base_index: f64,
 ) -> f64 {
+    assert!(base_index != 0.0, "base_index must not be zero");
     (quality_adjusted_output_index / base_index - 1.0) * 100.0
         - (input_index / base_index - 1.0) * 100.0
 }
@@ -299,6 +304,10 @@ pub fn productivity_growth_percentage_points(
 /// ```
 #[must_use]
 pub fn net_satisfaction(satisfied: u32, dissatisfied: u32, total_respondents: u32) -> Percentage {
+    assert!(
+        total_respondents > 0,
+        "total_respondents must be greater than zero"
+    );
     let base = f64::from(total_respondents);
     Percentage::from_fraction(f64::from(satisfied) / base - f64::from(dissatisfied) / base)
 }
@@ -473,6 +482,10 @@ impl LegitimacyTriangulation {
 /// ```
 #[must_use]
 pub fn net_promoter_score(promoters: u32, detractors: u32, total_respondents: u32) -> f64 {
+    assert!(
+        total_respondents > 0,
+        "total_respondents must be greater than zero"
+    );
     let base = f64::from(total_respondents);
     100.0 * (f64::from(promoters) / base - f64::from(detractors) / base)
 }

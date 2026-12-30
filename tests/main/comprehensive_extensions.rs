@@ -16,7 +16,8 @@ use rust_decimal_macros::dec;
 use rusty_money::{Money, iso};
 
 /// QALY: a treatment gaining 5 years at 0.7 utility, for £100,000, against a comparator gaining 3
-/// years at 0.7 utility for £30,000, gives an ICER that clears NICE's 2026 standard threshold band.
+/// years at 0.7 utility for £30,000, gives an ICER of £50,000/QALY — above NICE's April 2026
+/// standard £25,000–£35,000 band, while clearing a £51,000 higher threshold.
 #[test]
 fn qaly_and_nice_threshold() {
     let qalys_treatment = qaly(5.0, 0.7);
@@ -141,11 +142,18 @@ fn value_of_statistical_life_wage_risk_method() {
 }
 
 /// Internal Rate of Return: the standard companion to net present value in a `FiveCaseModel`
-/// economic case, found by bisection over a classic textbook cash-flow series.
+/// economic case, found by bisection over classic textbook cash-flow series.
 #[test]
 fn internal_rate_of_return_textbook_series() {
     let irr = internal_rate_of_return(&[-1_000.0, 500.0, 500.0, 500.0], 1e-9, 200).unwrap();
     assert!((irr - 0.2338).abs() < 0.001);
+
+    // Exact 10% return on a 100 outlay returning 110 after one period.
+    let exact_ten_percent = internal_rate_of_return(&[-100.0, 110.0], 1e-9, 200).unwrap();
+    assert!((exact_ten_percent - 0.10).abs() < 1e-9);
+
+    // An insufficient iteration budget returns `None` rather than an unconverged midpoint.
+    assert_eq!(internal_rate_of_return(&[-100.0, 110.0], 1e-9, 1), None);
 
     // An all-positive cash-flow series has no real discount rate that zeroes its NPV.
     assert!(internal_rate_of_return(&[1_000.0, 500.0, 500.0], 1e-9, 200).is_none());

@@ -6,10 +6,11 @@
 internal working currency (`iso::USD`) so arithmetic cannot fail from mismatched tags. Prose keeps
 the source's real GBP labels; the tag is an implementation invariant, not a conversion claim.
 
-## Why is Rust 1.98 the minimum supported version?
+## Why is Rust 1.99 the minimum supported version?
 
-The crate uses Rust 2024 and tests 1.98 as its declared MSRV. CI also checks the next minor release,
-the pinned stable toolchain, and nightly. Raising the MSRV is a deliberate release decision.
+The crate uses Rust 2024 and tests 1.99 as its declared MSRV (N-2 for Rust 1.101). CI also checks
+the next minor release (1.100), the pinned stable toolchain, and nightly. Raising the MSRV is a
+deliberate release decision.
 
 ## Can I add my own formula?
 

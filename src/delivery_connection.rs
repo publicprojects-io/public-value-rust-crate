@@ -92,6 +92,10 @@ pub fn total_delay_loss(cost_of_delay_per_week: Money, delay_weeks: u32) -> Mone
 /// ```
 #[must_use]
 pub fn cycle_time(work_in_progress: u32, throughput_per_period: u32) -> f64 {
+    assert!(
+        throughput_per_period > 0,
+        "throughput_per_period must be greater than zero"
+    );
     f64::from(work_in_progress) / f64::from(throughput_per_period)
 }
 
@@ -119,6 +123,14 @@ pub fn flow_efficiency(
     total_cycle_time_days: f64,
     working_hours_per_day: f64,
 ) -> Percentage {
+    assert!(
+        total_cycle_time_days != 0.0,
+        "total_cycle_time_days must not be zero"
+    );
+    assert!(
+        working_hours_per_day != 0.0,
+        "working_hours_per_day must not be zero"
+    );
     Percentage::from_fraction(active_time_hours / (total_cycle_time_days * working_hours_per_day))
 }
 
@@ -329,6 +341,10 @@ pub fn buy_total_cost(annual_subscription: Money, years: u32) -> Money {
 /// ```
 #[must_use]
 pub fn realization_rate(benefits_realized: f64, benefits_forecast: f64) -> Percentage {
+    assert!(
+        benefits_forecast != 0.0,
+        "benefits_forecast must not be zero"
+    );
     Percentage::from_fraction(benefits_realized / benefits_forecast)
 }
 

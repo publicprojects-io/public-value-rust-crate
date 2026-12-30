@@ -3,7 +3,7 @@
 The 64 topics ported from
 [`public-value-metrics`](https://github.com/public-value-metrics/public-value-metrics)
 (`locales/en-gb-oxendict/topics/<slug>/index.md`), grouped by category. Each category is one Rust
-module and one `tests/comprehensive_group<N>.rs` file. See [architecture.md](architecture.md) for
+module and one `tests/main/comprehensive_group<N>.rs` file. See [architecture.md](architecture.md) for
 the four modelling shapes and lint/test conventions.
 
 ## Group 1 — `foundations` (Public value foundations)
@@ -125,7 +125,7 @@ that.
 
 | Item(s) | Module | Why added | Source |
 |---|---|---|---|
-| `qaly`, `clears_qaly_threshold` | `economic_appraisal` | `cost-effectiveness-analysis-in-government` says its method is "structurally identical" to NICE's cost-per-QALY method but never implements the QALY unit itself. | NICE technology appraisal guidance; cost-per-QALY threshold £20,000–£30,000 through 2025, £25,000–£35,000 from April 2026. |
+| `qaly`, `clears_qaly_threshold` | `economic_appraisal` | `cost-effectiveness-analysis-in-government` says its method is "structurally identical" to NICE's cost-per-QALY method but never implements the QALY unit itself. | NICE technology appraisal guidance; cost-per-QALY threshold £20,000–£30,000 through early 2026, £25,000–£35,000 from April 2026. |
 | `years_of_life_lost`, `years_lived_with_disability`, `disability_adjusted_life_years` | `economic_appraisal` | `effective-altruism-cost-effectiveness` references "$ per DALY averted" as a sibling unit to its lives-saved reasoning, without implementing DALYs. | WHO Global Burden of Disease methodology: DALY = YLL + YLD. |
 | `gini_coefficient` | `societal_indicators` | The standard companion to `distributional-weighting` and the Multidimensional Poverty Index for describing how unequally a distribution actually lands; none of the 64 topics compute it directly. | Standard Lorenz-curve/trapezoidal-rule definition (Gini, 1936). |
 | `atkinson_inequality_measure`, `inequality_adjusted_dimension_index`, `inequality_adjusted_hdi`, `ihdi_loss_percentage` | `societal_indicators` | `human-development-index`'s own pitfalls section names "UNDP's separate Inequality-adjusted HDI" as the tool for exactly the limitation it warns about, without implementing it. | UNDP IHDI technical notes, building on Foster, Lopez-Calva and Szekely (2005) and Atkinson (1970). |
@@ -133,6 +133,6 @@ that.
 | `leakage_adjustment`, `multiplier_effect` | `foundations` | `additionality-and-deadweight`'s own "The maths" section states the full net-impact sequence as "gross − deadweight − displacement − leakage, × multiplier" but this crate's `net_additional_outcomes` (deadweight) and `net_additional_impact` (displacement) don't implement the leakage or multiplier steps the source doc names. | UK Additionality Guide (BIS, 4th edition, 2014): `gross × (1 − substitution) × (1 − leakage) × (1 − displacement) × multiplier`; IMPLAN economic-impact multiplier methodology for the worked example. |
 | `real_value` | `economic_appraisal` | `social-discount-rate`'s pitfalls section warns against "discounting real and nominal cash flows inconsistently" but provides no real/nominal conversion itself. | Standard GDP-deflator method: `Real = Nominal / Deflator × 100`. |
 | `value_of_statistical_life` | `economic_appraisal` | `social-cost-benefit-analysis` cites HM Treasury's published VSL figure (≈£2.1m) as a given input without deriving it; `revealed-preference-valuation` implements the same hedonic logic for house prices but not wages. | Revealed-preference wage-risk (hedonic wage) method; compensating wage differential literature (Viscusi, NBER). |
-| `internal_rate_of_return` | `economic_appraisal` | The standard companion figure to net present value in a `FiveCaseModel`/`social-cost-benefit-analysis` economic case; Green Book appraisals routinely report both, but this crate only had NPV. | Standard IRR definition: the discount rate at which a cash-flow series' NPV is zero, found here by bisection. |
+| `internal_rate_of_return` | `economic_appraisal` | The standard companion figure to net present value in a `FiveCaseModel`/`social-cost-benefit-analysis` economic case; Green Book appraisals routinely report both, but this crate only had NPV. | Standard IRR definition: the discount rate at which a cash-flow series' NPV is zero, found here by bisection (returns `None` when unbracketed or when the iteration budget expires before meeting tolerance). |
 
-See `tests/comprehensive_extensions.rs` for the worked examples backing these.
+See `tests/main/comprehensive_extensions.rs` for the worked examples backing these.

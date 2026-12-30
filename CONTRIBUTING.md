@@ -15,7 +15,7 @@ Read `AGENTS.md` and `spec/` first; the spec is the source of truth. Layout: lib
 
 ```sh
 make ci                                    # runs bin/ci: fmt, clippy, tests + doctests, rustdoc
-make ci-minimum-supported-rust-version   # check and test on the MSRV (1.98) and the next minor
+make ci-minimum-supported-rust-version   # check and test on the MSRV (1.99) and the next minor
 ```
 
 Run `make ci` before opening a pull request. Every public item needs rustdoc with a doctest, and
@@ -28,7 +28,7 @@ clippy pedantic is denied crate-wide.
 3. Choose one of the four modelling shapes in `spec/architecture.md`.
 4. Implement the item in its category module with `#[must_use]`, source credit, and a real worked
    example doctest.
-5. Add the worked example to the matching `tests/comprehensive_groupN.rs` file.
+5. Add the worked example to the matching `tests/main/comprehensive_groupN.rs` file.
 6. Run `make ci`, `make test-coverage`, and the MSRV check.
 
 The full rationale and walkthrough are in

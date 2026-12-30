@@ -26,7 +26,7 @@ extensions separately. Read both before adding or changing a public item.
 
 ```sh
 cargo build
-cargo test                                  # unit + integration + 112 doctests
+cargo test                                  # unit + integration + doctests
 cargo clippy --all-targets -- -D warnings   # must be clean; clippy::pedantic is denied crate-wide
 cargo doc --no-deps                         # must build without warnings; missing_docs is denied
 ```
@@ -65,7 +65,7 @@ still fails on something in `tests/`.
   on a value like `0.6` or `0.005` does not land on an exact decimal; a downstream `assert_eq!` will
   fail by a sub-cent amount. Round with `.round_dp(n)` before an exact comparison, or use a
   tolerance-based `assert!((a - b).abs() < epsilon)`.
-- **One module per category, one comprehensive test file per module.** `tests/comprehensive_group1.rs`
+- **One module per category, one comprehensive test file per module.** `tests/main/comprehensive_group1.rs`
   through `comprehensive_group8.rs` correspond in order to the modules listed in `spec/topics.md`.
 - **Every public item needs a doctest reproducing a real worked-example number**, not an invented
   one — check the source topic file before writing the assertion. If the source doc's own worked

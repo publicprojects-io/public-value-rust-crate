@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+type: software
+title: "public-value"
+message: "If you use this software, please cite it using the metadata from this file."
+version: "1.0.4"
+abstract: "Typed, tested public-sector cost-benefit, social-value, SROI, and impact calculations in Rust."
+authors:
+  - family-names: "Henderson"
+    given-names: "Joel Parker"
+    email: "joel@joelparkerhenderson.com"
+repository-code: "https://github.com/publicprojects-io/public-value-rust-crate"
+url: "https://github.com/publicprojects-io/public-value-rust-crate"
+license:
+  - MIT
+  - Apache-2.0
+  - BSD-3-Clause
+  - GPL-2.0-only
+  - GPL-3.0-only
+  - OGL-UK-3.0
+  - CC-BY-NC-SA-4.0
+keywords:
+  - public-sector
+  - social-value
+  - sroi
+  - cost-benefit
+  - government

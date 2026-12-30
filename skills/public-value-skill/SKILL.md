@@ -16,9 +16,10 @@ so you can sanity-check your own numbers against a known-correct one before wiri
 
 ```toml
 [dependencies]
-public-value = "1"          # current release 1.0.x, edition 2024, MSRV 1.98
-rusty-money = "0.5"
+public-value = "1"          # current release 1.0.x, edition 2024, MSRV 1.99
+rust_decimal = "1"
 rust_decimal_macros = "1"
+rusty-money = "0.5"
 ```
 
 From a checkout: `cargo run` runs the demo binary (six calculations, `--help` lists
@@ -55,8 +56,8 @@ offered under any one of seven licences (`LICENSE.md`, `LICENSES/`).
 5. **Don't invent a missing input.** If a calculation needs a rate, proxy value, or threshold the
    user hasn't supplied (a discount rate, a WELLBY value, a deadweight percentage), ask, or use the
    crate's doctest default and say explicitly that you did — the same discipline the source book's
-   own worked examples follow (e.g. citing "HM Treasury's 3.5% Green Book rate" rather than a bare
-   number).
+   own worked examples follow (e.g. citing "HM Treasury's 2022 Green Book 3.5% rate" or "2026 Green
+   Book 3.0% rate" rather than a bare number).
 6. **If no existing function fits**, don't approximate with a nearby one — check whether the topic
    exists in the source book at `~/git/public-value-metrics/public-value-metrics/locales/en-gb-oxendict/topics/`
    (if available locally) and consider porting it (see `docs/tutorials/porting-a-new-topic.md`)

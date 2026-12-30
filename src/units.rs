@@ -56,7 +56,9 @@ pub const CURRENCY_INVARIANT: &str =
 ///
 /// # Panics
 ///
-/// Panics if `denominator` is zero, or if the resulting ratio cannot be represented as an `f64`.
+/// Panics if `numerator` and `denominator` do not share a currency (not reachable for `Money`
+/// values constructed with this crate's `iso::USD` convention), if `denominator` is zero, or if
+/// the resulting ratio cannot be represented as an `f64`.
 ///
 /// # Examples
 ///
@@ -71,6 +73,11 @@ pub const CURRENCY_INVARIANT: &str =
 /// ```
 #[must_use]
 pub fn money_ratio(numerator: Money, denominator: Money) -> Ratio {
+    assert_eq!(
+        numerator.currency(),
+        denominator.currency(),
+        "{CURRENCY_INVARIANT}"
+    );
     let ratio = *numerator.amount() / *denominator.amount();
     Ratio::new(ratio.to_f64().expect("decimal ratio fits in f64"))
 }
@@ -162,6 +169,22 @@ mod tests {
         let inputs = Money::from_decimal(dec!(250_000), iso::USD);
         let ratio: Ratio = money_ratio(outcomes, inputs);
         assert!((ratio.value() - 2.04).abs() < 0.001);
+    }
+
+    #[test]
+    #[should_panic(expected = "working currency")]
+    fn money_ratio_rejects_mismatched_currencies() {
+        let usd = Money::from_decimal(dec!(100), iso::USD);
+        let gbp = Money::from_decimal(dec!(50), iso::GBP);
+        let _ = money_ratio(usd, gbp);
+    }
+
+    #[test]
+    #[should_panic(expected = "Division by zero")]
+    fn money_ratio_rejects_zero_denominator() {
+        let outcomes = Money::from_decimal(dec!(100), iso::USD);
+        let zero = Money::from_decimal(dec!(0), iso::USD);
+        let _ = money_ratio(outcomes, zero);
     }
 
     #[test]

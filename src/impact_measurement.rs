@@ -146,6 +146,7 @@ impl TheoryOfChange {
 /// ```
 #[must_use]
 pub fn assumption_hold_rate(cohort_where_assumption_held: u32, total_cohort: u32) -> Percentage {
+    assert!(total_cohort > 0, "total_cohort must be greater than zero");
     Percentage::from_fraction(f64::from(cohort_where_assumption_held) / f64::from(total_cohort))
 }
 

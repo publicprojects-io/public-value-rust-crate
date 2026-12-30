@@ -202,8 +202,9 @@ pub fn blended_cost_per_transaction(
     let total_cost = assisted_total
         .add(self_service_total)
         .expect(CURRENCY_INVARIANT);
+    let total_cohort = u64::from(assisted_digital_cohort) + u64::from(self_service_cohort);
     total_cost
-        .div(assisted_digital_cohort + self_service_cohort)
+        .div(Decimal::from(total_cohort))
         .expect("division by zero or overflow")
 }
 

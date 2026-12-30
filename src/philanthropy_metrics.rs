@@ -267,6 +267,10 @@ pub fn donor_return_on_investment(
 /// Ported from `grant-outcomes-reporting` (IRIS+). See [`standardized_reporting_mappings`] for the
 /// number of mappings needed once funders and grantees share one standard instead.
 ///
+/// # Panics
+///
+/// Panics if `funders * grantees` overflows `u32`.
+///
 /// # Examples
 ///
 /// ```
@@ -276,12 +280,18 @@ pub fn donor_return_on_investment(
 /// ```
 #[must_use]
 pub fn bespoke_reporting_relationships(funders: u32, grantees: u32) -> u32 {
-    funders * grantees
+    funders
+        .checked_mul(grantees)
+        .expect("multiplication overflow")
 }
 
 /// The number of metric-definition mappings needed once funders and grantees share one standard
 /// (e.g. IRIS+): each grantee maps once to the standard, and each funder maps once to the standard,
 /// rather than every pair mapping to each other.
+///
+/// # Panics
+///
+/// Panics if `funders + grantees` overflows `u32`.
 ///
 /// # Examples
 ///
@@ -294,7 +304,7 @@ pub fn bespoke_reporting_relationships(funders: u32, grantees: u32) -> u32 {
 /// ```
 #[must_use]
 pub fn standardized_reporting_mappings(funders: u32, grantees: u32) -> u32 {
-    funders + grantees
+    funders.checked_add(grantees).expect("addition overflow")
 }
 
 /// The monetary value of unpaid volunteer labour: hours contributed multiplied by an hourly rate.

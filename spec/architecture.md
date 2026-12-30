@@ -28,9 +28,10 @@ explicitly **out of scope** for this crate.
 - `src/<category>.rs` — one module per category, containing the 8 topics in that category.
 - `src/main.rs` — a thin demo binary that exercises a handful of library calculations. Not the
   primary deliverable; the library is.
-- `tests/comprehensive_group<N>.rs` — one integration test file per category (`group1` =
+- `tests/main/comprehensive_group<N>.rs` — one integration test file per category (`group1` =
   `foundations` through `group8` = `delivery_connection`, same order as `topics.md`), each
-  exercising every topic in that category against the source doc's worked example(s).
+  exercising every topic in that category against the source doc's worked example(s), folded into
+  the single `tests/main.rs` integration test binary.
 
 ## Shared newtypes (`src/units.rs`)
 
@@ -53,10 +54,11 @@ accident. Instead:
   `.expect("...")`s that result with a short reason (documented as `# Panics` on the enclosing
   function), rather than propagating a `MoneyError` the crate's own USD-only discipline makes
   unreachable. [`crate::units::money_ratio`] is the one free function this crate adds on top of
-  `Money` itself: it divides two `Money` amounts into a plain `f64` `Ratio` (the one place a
-  monetary figure is allowed to become a float, because a ratio is a reporting figure, not an
-  amount anything gets added back to) — a shared helper, not a method on `Money`, since this crate
-  cannot add inherent methods to a type it re-exports rather than owns. Build `Money` values with
+  `Money` itself: it asserts that both operands share a currency (enforcing `CURRENCY_INVARIANT`)
+  and divides two `Money` amounts into a plain `f64` `Ratio` (the one place a monetary figure is
+  allowed to become a float, because a ratio is a reporting figure, not an amount anything gets
+  added back to) — a shared helper, not a method on `Money`, since this crate cannot add inherent
+  methods to a type it re-exports rather than owns. Build `Money` values with
   the `rust_decimal_macros::dec!` literal macro passed to `Money::from_decimal`
   (`Money::from_decimal(dec!(450_000), iso::USD)`), never from an `f64` literal — `rust_decimal` and
   `rust_decimal_macros` remain direct dependencies of this crate for that literal-construction and
@@ -173,7 +175,7 @@ beneficiary count that will never realistically exceed 2^52).
 
 ## Tests
 
-Each `tests/comprehensive_group<N>.rs` file has one `#[test]` per topic in that category (so 8 tests
+Each `tests/main/comprehensive_group<N>.rs` file has one `#[test]` per topic in that category (so 8 tests
 per file, 64 total), each reproducing the worked example's numeric result(s) from the source doc to
 within a small float tolerance (`1e-6` relative, or looser — `0.01` absolute — where the source doc's
 own worked example rounds intermediate steps, as HDI's does). For Shape D (qualitative) topics, the

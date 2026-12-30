@@ -22,7 +22,7 @@ cargo test
 cargo doc --no-deps
 make ci                                   # bin/ci: the same checks CI runs
 make test-coverage                        # cargo-llvm-cov; 100% function/line/region is enforced
-make ci-minimum-supported-rust-version    # MSRV 1.98
+make ci-minimum-supported-rust-version    # MSRV 1.99
 make test-benchmarks                      # benches/public_api.rs
 ```
 
@@ -51,11 +51,12 @@ newtype, a new modelling shape, a new lint policy), not for an individual topic 
   renamed or removed public item or changed signature is a major bump. `CHANGELOG.md` needs
   a `## X.Y.Z` heading for each release.
 - Releases go through `bin/release X.Y.Z` (or `make release VERSION=X.Y.Z`). It refuses
-  unless `Cargo.toml` already has that version, `CHANGELOG.md` has the heading, and the
-  worktree is clean; then it runs `bin/ci`, `cargo package --locked` and
-  `cargo publish --locked --dry-run`. Only with `PUBLISH=1` does it create a signed tag
-  `vX.Y.Z`, push it, and `cargo publish --locked`. That last step is irreversible (a version
-  can be yanked, never reused) and outward-facing: confirm with the maintainer first.
+  unless `Cargo.toml` and `CITATION.cff` already have that version, `CHANGELOG.md` has the
+  heading, the worktree is clean, and tag `vX.Y.Z` does not yet exist; then it runs `bin/ci`,
+  `cargo package --locked`, and `cargo publish --locked --dry-run`. Only with `PUBLISH=1` does it
+  create a signed tag `vX.Y.Z` and push it; `.github/workflows/release.yml` then verifies the tag
+  and performs the single `cargo publish --locked`. That last step is irreversible (a version can
+  be yanked, never reused) and outward-facing: confirm with the maintainer first.
 - `Cargo.toml`'s `license` is a seven-way SPDX OR expression; the `include` list ships
   the matching license files, so keep them present. Other repo-level pieces: `fuzz/`
   (`fuzz_targets/money_arithmetic.rs`), `.github/workflows/` (`ci`, `docs`, `mutants`,

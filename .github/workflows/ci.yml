@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        toolchain: ["1.98", "1.99"]
+        toolchain: ["1.99", "1.100"]
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain

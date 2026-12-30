@@ -101,7 +101,10 @@ pub struct HumanDevelopmentIndex {
 
 /// Computes the Human Development Index from its four underlying UNDP inputs.
 ///
-/// Ported from `human-development-index`.
+/// Ported from `human-development-index`. Per UNDP's published HDR Technical Notes (2010–2025),
+/// each dimension indicator is bounded to its minimum and maximum goalposts before aggregation
+/// (life expectancy 20–85 years, mean years of schooling 0–15, expected years of schooling 0–18,
+/// GNI per capita $100–$75,000), so every sub-index and the composite HDI lie in `0.0..=1.0`.
 ///
 /// # Examples
 ///
@@ -115,6 +118,10 @@ pub struct HumanDevelopmentIndex {
 /// assert!((result.education_index - 0.628).abs() < 0.001);
 /// assert!((result.income_index - 0.723).abs() < 0.001);
 /// assert!((result.hdi - 0.713).abs() < 0.001);
+///
+/// // Per UNDP methodology, values above the upper goalposts (e.g. GNI > $75,000) are capped at 1.0.
+/// let capped = human_development_index(85.0, 15.0, 18.0, 150_000.0);
+/// assert!((capped.hdi - 1.0).abs() < 1e-12);
 /// ```
 #[must_use]
 pub fn human_development_index(
@@ -123,12 +130,12 @@ pub fn human_development_index(
     expected_years_schooling: f64,
     gni_per_capita: f64,
 ) -> HumanDevelopmentIndex {
-    let life_expectancy_index = (life_expectancy_years - 20.0) / (85.0 - 20.0);
-    let mean_years_index = mean_years_schooling / 15.0;
-    let expected_years_index = expected_years_schooling / 18.0;
+    let life_expectancy_index = ((life_expectancy_years - 20.0) / (85.0 - 20.0)).clamp(0.0, 1.0);
+    let mean_years_index = (mean_years_schooling / 15.0).clamp(0.0, 1.0);
+    let expected_years_index = (expected_years_schooling / 18.0).clamp(0.0, 1.0);
     let education_index = f64::midpoint(mean_years_index, expected_years_index);
-    let income_index =
-        (gni_per_capita.ln() - 100.0_f64.ln()) / (75_000.0_f64.ln() - 100.0_f64.ln());
+    let bounded_gni = gni_per_capita.clamp(100.0, 75_000.0);
+    let income_index = (bounded_gni.ln() - 100.0_f64.ln()) / (75_000.0_f64.ln() - 100.0_f64.ln());
     // Geometric, not arithmetic, mean: UNDP's 2010 methodology change so a high score on one
     // dimension cannot buy back a shortfall in another, unlike an average would allow.
     let hdi = (life_expectancy_index * education_index * income_index).powf(1.0 / 3.0);
@@ -159,6 +166,10 @@ pub fn human_development_index(
 /// ```
 #[must_use]
 pub fn mpi_headcount_ratio(mpi_poor_count: u32, total_population: u32) -> Percentage {
+    assert!(
+        total_population > 0,
+        "total_population must be greater than zero"
+    );
     Percentage::from_fraction(f64::from(mpi_poor_count) / f64::from(total_population))
 }
 
@@ -219,7 +230,7 @@ pub fn imd_composite_score(domain_contributions: &[f64]) -> f64 {
 ///
 /// # Panics
 ///
-/// Panics if `total_areas` is zero.
+/// Panics if `total_areas` is zero, or if `rank` is outside `1..=total_areas`.
 ///
 /// # Examples
 ///
@@ -230,12 +241,14 @@ pub fn imd_composite_score(domain_contributions: &[f64]) -> f64 {
 /// assert_eq!(imd_decile(2_950, 32_844), 1);
 /// ```
 #[must_use]
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-// A decile is always in 1..=10 for any in-range rank, so the f64→u32 cast below cannot lose
-// meaningful precision or go negative.
 pub fn imd_decile(rank: u32, total_areas: u32) -> u32 {
-    let areas_per_decile = f64::from(total_areas) / 10.0;
-    ((f64::from(rank) / areas_per_decile).ceil() as u32).max(1)
+    assert!(total_areas > 0, "total_areas must be greater than zero");
+    assert!(
+        (1..=total_areas).contains(&rank),
+        "rank must be in 1..=total_areas"
+    );
+    let decile = (u64::from(rank) * 10).div_ceil(u64::from(total_areas));
+    u32::try_from(decile).expect("decile is always in 1..=10")
 }
 
 /// A local area's reading on one of the ONS's four social capital pillars, compared against the
@@ -318,8 +331,9 @@ pub fn ecosystem_asset_value(
 /// use public_value::units::{Money, iso};
 /// use rust_decimal_macros::dec;
 ///
-/// // £1 of harm avoided in 100 years, under the Green Book's declining schedule (3.5% for years
-/// // 1–30, 3.0% for years 31–75, 2.5% for years 76–100).
+/// // £1 of harm avoided in 100 years, under the 2022 Green Book declining schedule (3.5% for
+/// // years 1–30, 3.0% for years 31–75, 2.5% for years 76–100; HM Treasury lowered the schedule
+/// // to 3.0%/2.5%/2.25% in 2026).
 /// let pv = present_value_across_schedule(Money::from_decimal(dec!(1), iso::USD), &[(dec!(0.035), 30), (dec!(0.03), 45), (dec!(0.025), 25)]);
 /// assert!((pv.amount() - dec!(0.0508)).abs() < dec!(0.001));
 /// ```
@@ -418,6 +432,7 @@ pub fn gini_coefficient(
 /// ```
 #[must_use]
 pub fn atkinson_inequality_measure(geometric_mean: f64, arithmetic_mean: f64) -> f64 {
+    assert!(arithmetic_mean != 0.0, "arithmetic_mean must not be zero");
     1.0 - geometric_mean / arithmetic_mean
 }
 
@@ -473,5 +488,6 @@ pub fn inequality_adjusted_hdi(
 /// Panics if `hdi` is zero.
 #[must_use]
 pub fn ihdi_loss_percentage(hdi: f64, ihdi: f64) -> Percentage {
+    assert!(hdi != 0.0, "hdi must not be zero");
     Percentage::from_fraction(1.0 - ihdi / hdi)
 }

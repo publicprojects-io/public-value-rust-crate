@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Validate an already-prepared release. Set PUBLISH=1 to tag, push, and publish it.
+# Validate an already-prepared release. Set PUBLISH=1 to create a signed tag and push it
+# so `.github/workflows/release.yml` performs the single crates.io publication.
 # Usage: bin/release 1.2.3
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -15,6 +16,11 @@ if [[ "$manifest_version" != "$version" ]]; then
     echo "error: Cargo.toml is $manifest_version, expected $version; prepare the version bump first" >&2
     exit 1
 fi
+citation_version="$(sed -n 's/^version: "\([^"]*\)"/\1/p' CITATION.cff | head -1)"
+if [[ "$citation_version" != "$version" ]]; then
+    echo "error: CITATION.cff is ${citation_version:-missing}, expected $version" >&2
+    exit 1
+fi
 if ! grep -q "^## $version" CHANGELOG.md; then
     echo "error: CHANGELOG.md has no ## $version release heading" >&2
     exit 1
@@ -23,16 +29,20 @@ if [[ -n "$(git status --porcelain)" ]]; then
     echo "error: release requires a clean worktree" >&2
     exit 1
 fi
+if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+    echo "error: tag v$version already exists" >&2
+    exit 1
+fi
 
 bin/ci
 cargo package --locked
 cargo publish --locked --dry-run
 
 if [[ "${PUBLISH:-0}" != "1" ]]; then
-    echo "release v$version validated; rerun with PUBLISH=1 to tag, push, and publish"
+    echo "release v$version validated; rerun with PUBLISH=1 to tag and push (GitHub Actions will publish)"
     exit 0
 fi
 
 git tag -s "v$version" -m "Release $version"
 git push origin "v$version"
-cargo publish --locked
+echo "pushed tag v$version; .github/workflows/release.yml will publish to crates.io"

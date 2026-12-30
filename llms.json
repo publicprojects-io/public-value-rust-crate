@@ -15,7 +15,7 @@
   "extensions": {
     "description": "Items not ported from a public-value-metrics topic file; each completes a connection an existing topic references but doesn't implement. See spec/topics.md's Extensions section for sources.",
     "count": 16,
-    "test_file": "tests/comprehensive_extensions.rs"
+    "test_file": "tests/main/comprehensive_extensions.rs"
   },
   "conventions": {
     "shared_types": ["Money", "Ratio", "Percentage"],
@@ -42,7 +42,7 @@
       "name": "units",
       "file": "src/units.rs",
       "description": "Shared Money (a rusty_money::Money type alias, used directly, not wrapped), Ratio, and Percentage types used across every calculation.",
-      "public_items": ["Money", "Ratio", "Percentage"]
+      "public_items": ["Money", "CURRENCY_INVARIANT", "money_ratio", "Ratio", "Percentage"]
     },
     {
       "name": "foundations",

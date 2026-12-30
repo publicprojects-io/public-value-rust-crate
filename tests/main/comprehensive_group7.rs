@@ -49,6 +49,16 @@ fn human_development_index_middle_income_country() {
     let arithmetic_mean =
         (result.life_expectancy_index + result.education_index + result.income_index) / 3.0;
     assert!(result.hdi < arithmetic_mean); // geometric mean never exceeds arithmetic mean
+
+    // UNDP HDR Technical Notes cap every dimension at its upper goalpost (LE 85, mean schooling 15,
+    // expected schooling 18, GNI per capita $75,000): doubling income from $75,000 to $150,000
+    // produces the same HDI of 1.0 rather than exceeding 1.0.
+    let at_goalposts = human_development_index(85.0, 15.0, 18.0, 75_000.0);
+    let above_goalposts = human_development_index(85.0, 15.0, 18.0, 150_000.0);
+    assert!((at_goalposts.income_index - 1.0).abs() < 1e-12);
+    assert!((at_goalposts.hdi - 1.0).abs() < 1e-12);
+    assert!((above_goalposts.income_index - 1.0).abs() < 1e-12);
+    assert!((above_goalposts.hdi - 1.0).abs() < 1e-12);
 }
 
 /// `multidimensional-poverty-index`: the national-survey worked example (MPI = 0.1575) and the
@@ -157,6 +167,10 @@ fn intergenerational_equity_three_discounting_regimes() {
         Money::from_decimal(dec!(1), iso::USD),
         &[(dec!(0.035), 30), (dec!(0.03), 45), (dec!(0.025), 25)],
     );
+    let declining_2026 = present_value_across_schedule(
+        Money::from_decimal(dec!(1), iso::USD),
+        &[(dec!(0.03), 30), (dec!(0.025), 45), (dec!(0.0225), 25)],
+    );
     let stern = present_value_across_schedule(
         Money::from_decimal(dec!(1), iso::USD),
         &[(dec!(0.014), 100)],
@@ -165,5 +179,9 @@ fn intergenerational_equity_three_discounting_regimes() {
     assert!((flat.amount() - dec!(0.032)).abs() < dec!(0.001));
     assert!((declining.amount() - dec!(0.051)).abs() < dec!(0.001));
     assert!((stern.amount() - dec!(0.249)).abs() < dec!(0.001));
-    assert!(stern.gt(&declining).unwrap() && declining.gt(&flat).unwrap());
+    assert!(
+        stern.gt(&declining_2026).unwrap()
+            && declining_2026.gt(&declining).unwrap()
+            && declining.gt(&flat).unwrap()
+    );
 }

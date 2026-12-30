@@ -8,8 +8,9 @@ the way a real appraisal usually draws from several of this book's topics at onc
 ```toml
 [dependencies]
 public-value = "1"
-rusty-money = "0.5"
+rust_decimal = "1"
 rust_decimal_macros = "1"
+rusty-money = "0.5"
 ```
 
 This crate's `Money` type is [`rusty_money::Money`](https://docs.rs/rusty-money) used directly, not
@@ -44,7 +45,8 @@ let year1_impact = value_net_of_rate(
     Percentage::from_percent(30.0),
 );
 
-// A second year of impact, discounted at the Green Book's 3.5% social discount rate.
+// A second year of impact, discounted at a 3.5% social discount rate (the 2022 Green Book 0–30
+// year rate used in the source worked example; HM Treasury lowered this to 3.0% in 2026).
 let year2_impact = present_value(
     value_net_of_rate(year1_impact, Percentage::from_percent(30.0)), // 30% year-on-year drop-off
     dec!(0.035),

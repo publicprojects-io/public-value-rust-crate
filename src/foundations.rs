@@ -219,8 +219,9 @@ pub fn discount_factor(annual_rate: Decimal, years: u32) -> Decimal {
 /// use rust_decimal::prelude::ToPrimitive;
 /// use rust_decimal_macros::dec;
 ///
-/// // Flood defence: £10m of avoided damage in year 40, at a flat 3.5% discount rate (source doc's
-/// // own worked example rounds this to "≈ £2.52 million").
+/// // Flood defence: £10m of avoided damage in year 40, at a flat 3.5% discount rate (the 2022
+/// // Green Book 0–30 year rate used in the source doc's worked example, which rounds this to
+/// // "≈ £2.52 million"; HM Treasury lowered the 0–30 year STPR to 3.0% in 2026).
 /// let pv = present_value(Money::from_decimal(dec!(10_000_000), iso::USD), dec!(0.035), 40);
 /// assert!((pv.amount().to_f64().unwrap() - 2_525_725.0).abs() < 1_000.0);
 /// ```
@@ -234,9 +235,10 @@ pub fn present_value(future_value: Money, annual_rate: Decimal, years: u32) -> M
 /// The Green Book's distributional weight for a pound of benefit accruing to a household at
 /// `household_income`, relative to `average_income`: `(average / household)^elasticity`.
 ///
-/// Ported from `distributional-weighting`. The Green Book's own estimate for the elasticity of
-/// marginal utility of income is approximately `1.3`; it is a parameter here, not a constant,
-/// because the source doc explicitly warns against treating it as universal.
+/// Ported from `distributional-weighting`. HM Treasury's 2022 Green Book estimate for the
+/// elasticity of marginal utility of income was approximately `1.3`; it is a parameter here, not a
+/// constant, because the source doc explicitly warns against treating it as universal and Treasury
+/// revises appraisal parameters between editions.
 ///
 /// # Panics
 ///

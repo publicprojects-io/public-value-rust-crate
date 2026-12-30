@@ -17,8 +17,9 @@ but don't implement. See [`spec/topics.md`](spec/topics.md#extensions-beyond-the
 ```toml
 [dependencies]
 public-value = "1"
-rusty-money = "0.5"
+rust_decimal = "1"
 rust_decimal_macros = "1"
+rusty-money = "0.5"
 ```
 
 ## Quick start
@@ -138,17 +139,18 @@ completing connections these formulas reference but don't implement: `qaly`/`cle
 
 ## Testing this crate
 
-Minimum supported Rust version (MSRV): 1.98.
+Minimum supported Rust version (MSRV): 1.99.
 
 ```sh
-cargo test                          # unit + integration + 112 doctests
+cargo test                          # unit + integration + doctests
 cargo clippy --all-targets -- -D warnings
 cargo doc --no-deps --open
 make test-coverage                       # enforces 100% function, line, and region coverage
 ```
 
-`tests/comprehensive_group1.rs` through `comprehensive_group8.rs` mirror the module list above — one
-file per category, one test per topic. `tests/comprehensive_extensions.rs` covers the extensions.
+`tests/main/comprehensive_group1.rs` through `comprehensive_group8.rs` mirror the module list above
+— one file per category, one test per topic. `tests/main/comprehensive_extensions.rs` covers the
+extensions, and `tests/main/properties_and_edges.rs` covers cross-module properties and edge cases.
 
 ## Source and scope
 
@@ -172,12 +174,13 @@ pull request adding a link here; private and internal use never needs to be disc
 
 ## License
 
-Licensed, at your option, under any of:
+Licensed, at your option, under any of the seven licenses listed in [LICENSE.md](LICENSE.md)
+(full texts in [LICENSES/](LICENSES/)):
 
 - MIT ([LICENSE-MIT.md](LICENSE-MIT.md))
 - Apache-2.0 ([LICENSE-APACHE.md](LICENSE-APACHE.md))
 - BSD-3-Clause ([LICENSE-BSD-3-CLAUSE.md](LICENSE-BSD-3-CLAUSE.md))
 - GPL-2.0-only ([LICENSE-GPL-2.0.md](LICENSE-GPL-2.0.md))
 - GPL-3.0-only ([LICENSE-GPL-3.0.md](LICENSE-GPL-3.0.md))
-- OGL-UK-3.0 ([UK Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/))
-- CC-BY-NC-SA-4.0 ([Creative Commons Attribution Non Commercial Share Alike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/))
+- OGL-UK-3.0 ([LICENSES/ogl-uk-3.0/index.md](LICENSES/ogl-uk-3.0/index.md), [UK Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/))
+- CC-BY-NC-SA-4.0 ([LICENSES/cc-by-nc-sa-4.0/index.md](LICENSES/cc-by-nc-sa-4.0/index.md), [Creative Commons Attribution Non Commercial Share Alike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/))

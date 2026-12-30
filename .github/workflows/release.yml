@@ -13,8 +13,28 @@ jobs:
     environment: crates-io
     steps:
       - uses: actions/checkout@v4
+      - name: Verify tag matches manifest, citation, and changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_version="${GITHUB_REF_NAME#v}"
+          manifest_version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)"
+          if [[ "$manifest_version" != "$tag_version" ]]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${manifest_version}" >&2
+            exit 1
+          fi
+          citation_version="$(sed -n 's/^version: "\([^"]*\)"/\1/p' CITATION.cff | head -1)"
+          if [[ "$citation_version" != "$tag_version" ]]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match CITATION.cff version ${citation_version:-missing}" >&2
+            exit 1
+          fi
+          if ! grep -q "^## ${tag_version}" CHANGELOG.md; then
+            echo "error: CHANGELOG.md has no ## ${tag_version} release heading" >&2
+            exit 1
+          fi
       - run: rustup show active-toolchain || rustup toolchain install
       - run: bin/ci
+      - run: cargo package --locked
       - run: cargo publish --locked
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

@@ -133,14 +133,18 @@ pub fn net_present_social_value(
 }
 
 /// The benefit-cost ratio: present value of benefits divided by present value of costs. Above 1.0
-/// indicates net social value; the Green Book labels 1.0–1.5 "low", 1.5–2.0 "medium", 2.0–4.0
-/// "high", and above 4.0 "very high" value for money.
+/// indicates net social value. Legacy UK appraisal frameworks (such as the Department for
+/// Transport's Value for Money guidance cited by the source topic) labelled 1.0–1.5 "low", 1.5–2.0 "medium", 2.0–4.0 "high",
+/// and above 4.0 "very high" value for money; HM Treasury's 2026 Green Book explicitly avoids
+/// rigid BCR pass/fail thresholds and directs appraisers to weigh BCR alongside strategic and
+/// distributional evidence.
 ///
 /// Ported from `social-cost-benefit-analysis`.
 ///
 /// # Panics
 ///
-/// Panics if `present_value_of_costs` is zero.
+/// Panics if the two amounts are not in the same currency (not reachable within this crate) or if
+/// `present_value_of_costs` is zero.
 ///
 /// # Examples
 ///
@@ -235,8 +239,7 @@ pub fn incremental_cost_effectiveness_ratio(
 ///
 /// # Panics
 ///
-/// Panics if `scores` and `weights` have different lengths (in debug builds; in release builds the
-/// shorter slice truncates the zip silently, which is why callers should validate lengths match).
+/// Panics if `scores` and `weights` have different lengths.
 ///
 /// # Examples
 ///
@@ -250,7 +253,7 @@ pub fn incremental_cost_effectiveness_ratio(
 /// ```
 #[must_use]
 pub fn weighted_score(scores: &[f64], weights: &[f64]) -> f64 {
-    debug_assert_eq!(
+    assert_eq!(
         scores.len(),
         weights.len(),
         "scores and weights must have the same length"
@@ -281,9 +284,10 @@ pub fn wellbys(people_affected: u32, life_satisfaction_change: f64, duration_yea
     f64::from(people_affected) * life_satisfaction_change * duration_years
 }
 
-/// Converts a WELLBY total to a monetary value using HM Treasury's recommended value per WELLBY
-/// (£13,000 at 2021 prices — passed in by the caller since Treasury revises it periodically, not
-/// hard-coded here).
+/// Converts a WELLBY total to a monetary value using a caller-supplied value per WELLBY (e.g.
+/// £13,000 in 2019 prices from HM Treasury's 2021 *Wellbeing Guidance for Appraisal*, used in the
+/// source worked example — passed in by the caller since HM Treasury revises and uprates it
+/// periodically, not hard-coded here).
 ///
 /// Ported from `wellbeing-valuation`.
 ///
@@ -494,8 +498,9 @@ pub fn net_social_benefit_per_hour(market_wage: Money, shadow_wage: Money) -> Mo
 /// `cost-effectiveness-analysis-in-government` explicitly says this crate's
 /// [`cost_effectiveness_ratio`] and [`incremental_cost_effectiveness_ratio`] are "structurally
 /// identical" to (NICE's own health-economics method), so it is implemented here to complete that
-/// connection. See NICE's technology appraisal guidance for the current cost-per-QALY threshold
-/// (£20,000–£30,000 through 2025; £25,000–£35,000 from April 2026).
+/// connection. See NICE's technology appraisal guidance for the applicable cost-per-QALY threshold
+/// (£20,000–£30,000 through early 2026; £25,000–£35,000 from April 2026; passed in as a parameter
+/// to [`clears_qaly_threshold`] because policy thresholds change).
 ///
 /// # Examples
 ///
@@ -525,7 +530,7 @@ pub fn qaly(years_in_health_state: f64, utility_weight: f64) -> f64 {
 /// use public_value::units::{Money, iso};
 /// use rust_decimal_macros::dec;
 ///
-/// // £20,000 per QALY gained clears NICE's 2026 standard threshold band of £25,000–£35,000.
+/// // £20,000 per QALY gained clears NICE's April 2026 standard threshold band (£25,000–£35,000).
 /// let icer = Money::from_decimal(dec!(20_000), iso::USD);
 /// assert!(clears_qaly_threshold(icer, Money::from_decimal(dec!(25_000), iso::USD)));
 /// ```
@@ -690,9 +695,10 @@ pub fn value_of_statistical_life(
 /// This is not one of the 64 topics ported from `public-value-metrics`, but IRR is the standard
 /// companion figure to net present value in the economic case of a [`FiveCaseModel`] business case
 /// — Green Book appraisals routinely report both — so it is implemented here to complete that
-/// pairing. Returns `None` if the cash-flow series has no sign change in net present value across
-/// the search range (roughly −99% to +1000%), meaning no real IRR exists in that range (e.g. an
-/// all-positive or all-negative cash-flow series).
+/// pairing. Returns `None` if `tolerance` is not positive and finite, if the cash-flow series has
+/// non-finite net present value or no sign change across the search range (roughly −99% to
+/// +1000%, e.g. an empty, all-positive, or all-negative cash-flow series), or if `max_iterations`
+/// expires before `|NPV| < tolerance`.
 ///
 /// # Examples
 ///
@@ -702,6 +708,9 @@ pub fn value_of_statistical_life(
 /// // £1,000 outlay returning £500/year for 3 years.
 /// let irr = internal_rate_of_return(&[-1_000.0, 500.0, 500.0, 500.0], 1e-9, 200).unwrap();
 /// assert!((irr - 0.2338).abs() < 0.001);
+///
+/// // An insufficient iteration budget returns `None` rather than an unconverged midpoint.
+/// assert_eq!(internal_rate_of_return(&[-100.0, 110.0], 1e-9, 1), None);
 /// ```
 #[must_use]
 pub fn internal_rate_of_return(
@@ -709,6 +718,10 @@ pub fn internal_rate_of_return(
     tolerance: f64,
     max_iterations: u32,
 ) -> Option<f64> {
+    if !tolerance.is_finite() || tolerance <= 0.0 {
+        return None;
+    }
+
     let net_present_value = |rate: f64| -> f64 {
         cash_flows
             .iter()
@@ -723,13 +736,14 @@ pub fn internal_rate_of_return(
     let mut high_rate = 10.0_f64;
     let mut npv_at_low = net_present_value(low_rate);
     let npv_at_high = net_present_value(high_rate);
-    if npv_at_low.signum() == npv_at_high.signum() {
+    if !(npv_at_low.is_finite() && npv_at_high.is_finite())
+        || npv_at_low.signum() == npv_at_high.signum()
+    {
         return None;
     }
 
-    let mut midpoint_rate = low_rate;
     for _ in 0..max_iterations {
-        midpoint_rate = f64::midpoint(low_rate, high_rate);
+        let midpoint_rate = f64::midpoint(low_rate, high_rate);
         let npv_at_midpoint = net_present_value(midpoint_rate);
         if npv_at_midpoint.abs() < tolerance {
             return Some(midpoint_rate);
@@ -741,5 +755,5 @@ pub fn internal_rate_of_return(
             high_rate = midpoint_rate;
         }
     }
-    Some(midpoint_rate)
+    None
 }

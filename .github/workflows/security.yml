@@ -24,3 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          # The action's container has no copy of the toolchain that rust-toolchain.toml pins.
+          rust-version: "1.101.0"

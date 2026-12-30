@@ -1,5 +1,7 @@
 //! Integration tests, folded into one test binary.
 
+#[path = "main/boundaries.rs"]
+mod boundaries;
 #[path = "main/comprehensive_extensions.rs"]
 mod comprehensive_extensions;
 #[path = "main/comprehensive_group1.rs"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the same checks CI runs: format, lint, test, docs.
+# Run the same checks CI runs: format, lint, test, docs, and cryptographic dependency inventory.
 # Usage: bin/ci
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -15,3 +15,10 @@ cargo test --all-targets --all-features
 cargo test --doc --all-features
 echo "==> cargo doc"
 cargo doc --no-deps --all-features
+echo "==> cryptographic dependency inventory check (spec/post-quantum-cryptography/index.md Rule 11)"
+crypto_deps="$(cargo tree --edges normal --prefix none | grep -E '^(ring|rustls|openssl|openssl-sys|native-tls|ml-kem|ml-dsa|oqs|libcrux(-[a-z0-9-]+)?) ' || true)"
+if [[ -n "$crypto_deps" ]]; then
+    echo "error: unexpected cryptographic runtime dependency found (update SECURITY.md inventory):" >&2
+    echo "$crypto_deps" >&2
+    exit 1
+fi

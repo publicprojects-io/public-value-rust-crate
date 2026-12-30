@@ -1,6 +1,6 @@
 # public-value
 
-[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20BSD--3--Clause%20OR%20GPL--2.0--only%20OR%20GPL--3.0--only%20OR%20OGL--UK--3.0%20OR%20CC--BY--NC--SA--4.0-blue)](#license)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20BSD--3--Clause%20OR%20GPL--2.0--only%20OR%20GPL--3.0--only%20OR%20OGL--UK--3.0%20OR%20CC--BY--SA--4.0-blue)](#license)
 [![CI](https://github.com/publicprojects-io/public-value-rust-crate/actions/workflows/ci.yml/badge.svg)](https://github.com/publicprojects-io/public-value-rust-crate/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](Makefile)
 
@@ -16,7 +16,7 @@ but don't implement. See [`spec/topics.md`](spec/topics.md#extensions-beyond-the
 
 ```toml
 [dependencies]
-public-value = "1"
+public-value = "1.1"
 rust_decimal = "1"
 rust_decimal_macros = "1"
 rusty-money = "0.5"
@@ -177,10 +177,10 @@ pull request adding a link here; private and internal use never needs to be disc
 Licensed, at your option, under any of the seven licenses listed in [LICENSE.md](LICENSE.md)
 (full texts in [LICENSES/](LICENSES/)):
 
-- MIT ([LICENSE-MIT.md](LICENSE-MIT.md))
-- Apache-2.0 ([LICENSE-APACHE.md](LICENSE-APACHE.md))
-- BSD-3-Clause ([LICENSE-BSD-3-CLAUSE.md](LICENSE-BSD-3-CLAUSE.md))
-- GPL-2.0-only ([LICENSE-GPL-2.0.md](LICENSE-GPL-2.0.md))
-- GPL-3.0-only ([LICENSE-GPL-3.0.md](LICENSE-GPL-3.0.md))
+- MIT ([LICENSES/mit/index.md](LICENSES/mit/index.md))
+- Apache-2.0 ([LICENSES/apache-2.0/index.md](LICENSES/apache-2.0/index.md))
+- BSD-3-Clause ([LICENSES/bsd-3-clause/index.md](LICENSES/bsd-3-clause/index.md))
+- GPL-2.0-only ([LICENSES/gpl-2.0-only/index.md](LICENSES/gpl-2.0-only/index.md))
+- GPL-3.0-only ([LICENSES/gpl-3.0-only/index.md](LICENSES/gpl-3.0-only/index.md))
 - OGL-UK-3.0 ([LICENSES/ogl-uk-3.0/index.md](LICENSES/ogl-uk-3.0/index.md), [UK Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/))
-- CC-BY-NC-SA-4.0 ([LICENSES/cc-by-nc-sa-4.0/index.md](LICENSES/cc-by-nc-sa-4.0/index.md), [Creative Commons Attribution Non Commercial Share Alike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/))
+- CC-BY-SA-4.0 ([LICENSES/cc-by-sa-4.0/index.md](LICENSES/cc-by-sa-4.0/index.md), [Creative Commons Attribution Share Alike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/))

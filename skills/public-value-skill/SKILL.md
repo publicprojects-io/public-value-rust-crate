@@ -16,7 +16,7 @@ so you can sanity-check your own numbers against a known-correct one before wiri
 
 ```toml
 [dependencies]
-public-value = "1"          # current release 1.0.x, edition 2024, MSRV 1.99
+public-value = "1.1"        # current release 1.1.x, edition 2024, MSRV 1.99
 rust_decimal = "1"
 rust_decimal_macros = "1"
 rusty-money = "0.5"

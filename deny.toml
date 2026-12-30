@@ -13,6 +13,9 @@ allow = [
 [bans]
 multiple-versions = "allow"
 wildcards = "deny"
+deny = [
+    { crate = "ring", reason = "No post-quantum key exchange; see spec/post-quantum-cryptography/index.md" },
+]
 
 [sources]
 unknown-registry = "deny"

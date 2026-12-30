@@ -47,7 +47,7 @@ newtype, a new modelling shape, a new lint policy), not for an individual topic 
 
 ## Version and publish discipline
 
-- The crate is post-1.0 (currently 1.0.4): a new topic or function is a minor bump; a
+- The crate is post-1.0 (currently 1.1.0): a new topic or function is a minor bump; a
   renamed or removed public item or changed signature is a major bump. `CHANGELOG.md` needs
   a `## X.Y.Z` heading for each release.
 - Releases go through `bin/release X.Y.Z` (or `make release VERSION=X.Y.Z`). It refuses
